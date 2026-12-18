@@ -33,15 +33,20 @@ jobs:
       - run: pip install -r requirements.txt
 
       - name: Feed genereren
+        id: gen
+        continue-on-error: true
         run: |
           mkdir -p public
           python doorbraak_rss.py --enrich -o public/feed.xml
 
       - uses: actions/configure-pages@v5
+        if: steps.gen.outcome == 'success'
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
+        if: steps.gen.outcome == 'success'
         with:
           path: public
 
       - id: deployment
+        if: steps.gen.outcome == 'success'
         uses: actions/deploy-pages@v4
