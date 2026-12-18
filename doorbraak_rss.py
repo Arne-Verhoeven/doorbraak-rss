@@ -101,7 +101,8 @@ def parse_listing(html: str, page_url: str) -> list[dict]:
         # De titel is de langste ankertekst (de afbeeldingslink heeft geen tekst)
         title_a = max(anchors, key=lambda a: len(a.get_text(strip=True)))
         title = title_a.get_text(" ", strip=True)
-        if len(title) < 8:
+        # Podcast/audio-label "Te beluisteren" hoort niet bij de titel
+        title = re.sub(r"[\s:·|–-]*te\s+beluisteren\s*$", "", title, flags=re.I).strip() if len(title) < 8:
             continue
 
         # Klim omhoog tot de container net meer dan 1 artikel bevat
